@@ -5,7 +5,7 @@
  *
  * Author: Kyle W T Sherman
  *
- * Time-stamp: <2026-10-29 13:15:00 (woof-wolf)>
+ * Time-stamp: <2026-12-24 01:15:00 (woof-wolf)>
  *============================================================================*/
 
 //==============================================================================
@@ -3204,7 +3204,7 @@ const novaFlare = {
   CLICK<br>\
   <ul>\
     <li>Heals targets for +145 Health Points.</li>\
-    <li>Applies a stack of Fiery Escalation for 12 sec, which causes this power to heal for an additional +36 Health Points for each stack. Fiery Escalation can stack up to 4 times.</li>\
+    <li>Applies a stack of Fiery Escalation for 15 sec, which causes this power to heal for an additional +36 Health Points for each stack. Fiery Escalation can stack up to 4 times.</li>\
   </ul>',
 
   thaw:
@@ -5759,6 +5759,46 @@ dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(1, dataPower
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3'].name, dataPowerAlias['R3'].desc, 2, 1, dataPowerAlias['R3'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(3, 'Invigorating Chill', 'Invigorating Chill', 2, null, vaporForm.invigoratingChill));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(4, 'Chilling Out', 'Chilling Out', 2, null, vaporForm.chillingOut));
+
+const frostBeam = {
+  power: 
+  '<div class="popup-header">\
+    <div>Ice<br>23 + 17 Energy every 0.5 sec<br>0.5 sec activate time (5 max)</div>\
+    <div style="text-align:right;">Targets foe<br>100 feet</div>\
+  </div><br>\
+  RANGED DAMAGE - CHILL<br><br>\
+  MAINTAIN<br>\
+  <ul>\
+    <li>Deals 151 Cold Damage every 0.5 sec to your target.</li>\
+    <li>Has a 20% chance every hit to apply Chill, reducing the target\\\'s movement speed by 42% for 16 sec and occasionally trapping targets in an Ice Cage. Stacks up to 3 times.</li>\
+  </ul>',
+
+  deepFreeze:
+  '<div>\
+  DEEP FREEZE<br>\
+  <ul>\
+    <li>This power deals 25% more damage to targets affected by your <strong>Hard Frost</strong>.</li>\
+  </ul>\
+  </div>',
+
+  frostBloom:
+  '<div>\
+  FROST BLOOM<br>\
+  <ul>\
+    <li>Each hit of this power also deals 20% of its damage as <strong>Cold</strong> damage to up to 5 foes within 10ft of your target.</li>\
+    <li>While you are affected by <strong>Cold Snap</strong>, a second burst also goes off around you.</li>\
+  </ul>\
+  </div>'
+};
+
+dataPower[dataPower.length] = new Power(dataPower.length, 'Frost Beam', '<img src="img/power-icons/power-armor/PowerArmor_PlasmaBeam.png" />&nbsp;Frost Beam', 1, 5, pow++, 3, frostBeam.power);
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2'].name, dataPowerAlias['R2'].desc, 2, null, dataPowerAlias['R2'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3'].name, dataPowerAlias['R3'].desc, 2, 1, dataPowerAlias['R3'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(3, 'Deep Freeze', 'Deep Freeze', 2, null, frostBeam.deepFreeze));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(4, 'Frost Bloom', 'Frost Bloom', 2, null, frostBeam.frostBloom));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(5, dataPowerAlias['AM'].name, dataPowerAlias['AM'].desc, 1, null, dataPowerAlias['AM'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(6, dataPowerAlias['CHAL'].name, dataPowerAlias['CHAL'].desc, 1, null, dataPowerAlias['CHAL'].tip));
 
 //------------------------------------------------------------------------------
 // Ice: Ultimates
@@ -10762,7 +10802,22 @@ const gauntletChainsaw = {
   <ul>\
     <li>Increases the damage your Gauntlet Chainsaw deals to targets at low health.</li>\
   </ul>\
-  </div>'
+  </div>',
+
+  iceCarver:
+  '<div>ICE CARVER</div>\
+  <br>\
+  <div class="popup-header">\
+    <div>Gadgeteering<br>35 + 20 Energy every 0.5 sec<br>0.5 sec activate time (5 max)</div>\
+    <div style="text-align:right;">Targets foe (5 max)<br>10 feet; 2.5 foot Cylinder</div>\
+  </div><br>\
+  MAINTAIN<br>\
+  <ul>\
+    <li>This device has different values if you own the Gauntlet Chainsaw power.</li>\
+    <li>Deals 183 Cold Damage every 0.5 sec to up to 5 targets. Deals an additional 20% base damage to targets trapped in an Ice Cage.</li>\
+    <li>Each hit has a 10% chance to apply Chill, reducing their movement speed by 42% for 16 sec, and occasionally trapping them in an Ice Cage. Stacks up to 3 times.</li>\
+    <li>Goes on a 90 sec cooldown if you do not own the Gauntlet Chainsaw power.</li>\
+  </ul>'
 };
 
 dataPower[dataPower.length] = new Power(dataPower.length, 'Gauntlet Chainsaw', '<img src="img/power-icons/gadgeteering/Gadgeteering_GauntletChainsaw.png" />&nbsp;Gauntlet Chainsaw', 2, 9, pow++, 2, gauntletChainsaw.power);
@@ -10772,6 +10827,7 @@ dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(2, dataPower
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(3, 'Ripsaw', 'Ripsaw', 2, null, gauntletChainsaw.ripsaw));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(4, dataPowerAlias['AM'].name, dataPowerAlias['AM'].desc, 1, null, dataPowerAlias['AM'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(5, dataPowerAlias['CHAL'].name, dataPowerAlias['CHAL'].desc, 1, null, dataPowerAlias['CHAL'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(6, 'PVD: Ice Carver', 'PVD: Ice Carver', 0, null, gauntletChainsaw.iceCarver));
 
 const sonicBoomGenerator = {
   power: 
@@ -12904,7 +12960,6 @@ const caltropsTashibishi = {
   spikes:
   '<div>\
   SPIKES<br>\
-  TAP<br>\
   <ul>\
     <li>Chance to apply <strong>Bleed</strong> while standing in the <strong>Caltrops</strong>, dealing Slashing damage over time.</li>\
     <li><strong>Bleed</strong> is a type of <strong>Wound</strong>.</li>\
@@ -16095,7 +16150,7 @@ const oneHundredHands = {
   MAINTAIN\
   <ul>\
     <li>This device has different values if you own the One Hundred Hands power.</li>\
-    <li>Deals 77-134 Dimensional Damage (based on number of targets) every 0.5 sec to targets in front of you.</li>\
+    <li>Deals 77-134 Magic Damage (based on number of targets) every 0.5 sec to targets in front of you.</li>\
     <li>Has a 10% chance to apply Bane to affected targets. If this power is fully maintained, the final hit has a 60% chance to apply the effect.</li>\
     <li>Bane can apply the following effects: Bleeding, Chilled, Clinging Flames, Confuse, Deadly Poison, Debilitating Poison, Demolish, Dependency, Disintegrate, Disorient, Fear, Hexed, Plasma Burn, Stagger, Stress.</li>\
     <li>Goes on a 90 sec cooldown if you do not own the One Hundred Hands power.</li>\
@@ -20501,7 +20556,45 @@ const onslaught = {
   <ul>\
     <li>This power now has a chance to <strong>Knock Down</strong> targets.</li>\
   </ul>\
-  </div>'
+  </div>',
+
+  frigidOnslaught:
+  '<div>FRIGID ONSLAUGHT</div>\
+  <br>\
+  <div class="popup-header">\
+    <div>Earth<br><br>CLICK</div>\
+  </div>\
+  <ul>\
+    <li>Chill reduces your target\\\'s movement speed by 42% for 16 sec and occasionally traps them in an Ice Cage. Stacks up to 3 times.</li>\
+    <li>This device has different values if you own the Onslaught power.</li>\
+    <li>Goes on a 90 sec cooldown if you do not own the Onslaught power.</li>\
+  </ul>\
+  <hr>\
+  <div class="popup-header">\
+    <div>FIRST ACTIVATION<br>32 Energy cost<br>0.67 sec activate time</div>\
+    <div style="text-align:right;">Targets foe (5 max)<br>10 feet; 120 degree Cone</div>\
+  </div>\
+  <ul>\
+    <li>Deals 171 Cold Damage and has a 15% chance to apply Chill to affected targets.</li>\
+  </ul>\
+  <hr>\
+  <div class="popup-header">\
+    <div>SECOND ACTIVATION<br>29 Energy cost<br>0.67 sec activate time</div>\
+    <div style="text-align:right;">Targets foe (5 max)<br>10 feet; 120 degree Cone</div>\
+  </div>\
+  <ul>\
+    <li>Deals 197 Cold Damage and has a 15% chance to apply Chill to affected targets.</li>\
+  </ul>\
+  <hr>\
+  <div class="popup-header">\
+    <div>THIRD ACTIVATION<br>26 Energy cost<br>0.83 sec activate time</div>\
+    <div style="text-align:right;">Targets foe (5 max)<br>10 feet; 120 degree Cone</div>\
+  </div>\
+  <ul>\
+    <li>Deals 287 Cold Damage.</li>\
+    <li>Applies Chill to your primary target, and has a 15% chance to apply it to other affected targets.</li>\
+    <li>Has a 50% chance to apply Hard Frost to your primary target, reducing their resistance to Cold damage by 18% for 15 sec.</li>\
+  </ul>'
 };
 
 dataPower[dataPower.length] = new Power(dataPower.length, 'Onslaught', '<img src="img/power-icons/earth/Earth_Onslaught.png" />&nbsp;Onslaught', 5, 18, pow++, 1, onslaught.power);
@@ -20512,6 +20605,7 @@ dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(3, 'Excessiv
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(4, dataPowerAlias['AM'].name, dataPowerAlias['AM'].desc, 1, null, dataPowerAlias['AM'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(5, dataPowerAlias['BRK'].name, dataPowerAlias['BRK'].desc, 3, null, dataPowerAlias['BRK'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(6, dataPowerAlias['CHAL'].name, dataPowerAlias['CHAL'].desc, 1, null, dataPowerAlias['CHAL'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(7, 'PVD: Frigid Onslaught', 'PVD: Frigid Onslaught', 0, null, onslaught.frigidOnslaught));
 
 const tremor = {
   power: 
@@ -20706,13 +20800,13 @@ dataEnergyUnlockPower[dataPower.length-1] = true;
 const upheaval = {
   power: 
   '<div class="popup-header">\
-    <div>Earth<br>25-42 Energy cost<br>1.33 sec charge time<br>0.67 sec activate time</div>\
+    <div>Earth<br>37-69 Energy cost<br>1.33 sec charge time<br>0.67 sec activate time</div>\
     <div style="text-align:right;">Targets foe<br>10 feet</div>\
   </div><br>\
   MELEE DAMAGE - KNOCK UP<br><br>\
   CHARGE<br>\
   <ul>\
-    <li>Deals 178-506 Crushing Damage and your target is Knocked Upward 4.2-27 feet.</li>\
+    <li>Deals 237-675 Crushing Damage and your target is Knocked Upward 4.2-27 feet.</li>\
     <li>Staggered targets are Knocked Back 4.4-28 feet.</li>\
     <li>Deals an additional 5% damage for each of your stacks of Stagger on the target.</li>\
   </ul>',
@@ -20723,7 +20817,24 @@ const upheaval = {
   <ul>\
     <li>Increases the range of this power to 50ft. Hitting a <strong>Staggered</strong> target more than 10ft away from you will knock them to you instead of away from you. Upheaval becoming a ranged power causes it to lose its melee Strength damage bonus and increases its energy cost.</li>\
   </ul>\
-  </div>'
+  </div>',
+
+  frostheave:
+  '<div>FROSTHEAVE</div>\
+  <br>\
+  <div class="popup-header">\
+    <div>Earth<br>42-76 Energy cost<br>1.33 sec charge time<br>0.67 sec activate time</div>\
+    <div style="text-align:right;">Targets foe<br>10 feet</div>\
+  </div><br>\
+  CHARGE<br>\
+  <ul>\
+    <li>This device has different values if you own the Upheaval power.</li>\
+    <li>Deals 228-647 Cold Damage to your target, and deals an additional 5% base damage for each of your Chill stacks on the target.</li>\
+    <li>If you are affected by Cold Snap, deals 45-129 Cold Damage to up to 5 targets within 10ft.</li>\
+    <li>Has a 20-60% chance to trap your target in an Ice Cage for up to 10 sec, Rooting them in place while the structure is active. Targets affected by your Ice Cage also take 48 Cold Damage every 1 sec.</li>\
+    <li>When an Ice Cage expires, deals 140 Cold Damage to up to 5 targets within 10ft.</li>\
+    <li>Goes on a 90 sec cooldown if you do not own the Upheaval power.</li>\
+  </ul>'
 };
 
 dataPower[dataPower.length] = new Power(dataPower.length, 'Upheaval', '<img src="img/power-icons/earth/Earth_Upheaval.png" />&nbsp;Upheaval', 5, 18, pow++, 2, upheaval.power);
@@ -20735,6 +20846,7 @@ dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(4, dataPower
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(5, dataPowerAlias['AM'].name, dataPowerAlias['AM'].desc, 1, null, dataPowerAlias['AM'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(6, dataPowerAlias['BRK'].name, dataPowerAlias['BRK'].desc, 3, null, dataPowerAlias['BRK'].tip));
 dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(7, dataPowerAlias['CHAL'].name, dataPowerAlias['CHAL'].desc, 1, null, dataPowerAlias['CHAL'].tip));
+dataPower[dataPower.length-1].advantageList.push(new PowerAdvantage(8, 'PVD: Frostheave', 'PVD: Frostheave', 0, null, upheaval.frostheave));
 
 const quicksand = {
   power: 
@@ -26373,7 +26485,7 @@ const thrash = {
   <ul>\
     <li>This device has different values if you own the Thrash power.</li>\
     <li>Deals 141 Fire Damage every 0.5 sec and heals you for +42 Health Points for each stack of Fiery Escalation on you. This is considered to be a Life Drain effect.</li>\
-    <li>When fully maintained, applies a stack of Fiery Escalation on you for 12 sec and refreshes any existing stacks. Stacks up to 4 times.</li>\
+    <li>When fully maintained, applies a stack of Fiery Escalation on you for 15 sec and refreshes any existing stacks. Stacks up to 4 times.</li>\
     <li>Has a 10% chance every hit to apply Clinging Flames, causing 92 Fire Damage every 2 sec for 12 sec.</li>\
     <li>Goes on a 90 sec cooldown if you do not own the Thrash power.</li>\
   </ul>'

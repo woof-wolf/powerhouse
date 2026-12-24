@@ -9,9 +9,9 @@
  *============================================================================*/
 
 var debug = false;
-var version = '1.7.0';
-var releaseDate = '2026-10-29';
-var buildVersion = 7;
+var version = '1.8.0';
+var releaseDate = '2026-12-24';
+var buildVersion = 8;
 
 var siteName = 'PowerHouse';
 var siteUrl = 'https://woof-wolf.github.io/powerhouse/';

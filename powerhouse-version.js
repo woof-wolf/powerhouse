@@ -5,7 +5,7 @@
  *
  * Author: Kyle W T Sherman
  *
- * Time-stamp: <2026-10-29 13:15:00 (woof-wolf)>
+ * Time-stamp: <2026-12-24 01:15:00 (woof-wolf)>
  *============================================================================*/
 
 //==============================================================================
@@ -1056,6 +1056,44 @@ dataVersionUpdate[dataVersionUpdate.length] = new VersionUpdate(
             if (value ['type'] == 'power' && codeNum1 == 14 && codeNum2 == 33) return value['mask'] + (value['mask']&(2 ** 10));
         
             return value['mask'];
+        case 'specializationTree': return value['specializationTree'];
+        case 'specialization': return value['specialization'];
+        }
+});
+
+// Version 7 => 8
+// New power Frost Beam (T3) to Ice
+dataVersionUpdate[dataVersionUpdate.length] = new VersionUpdate(
+    dataVersionUpdate.length, 7,
+    function(thing, value) {
+        var codeNum1 = (value['code1'] == undefined) ? 0 : urlCodeToNum(value['code1']); // framework
+        var codeNum2 = (value['code2'] == undefined) ? 0 : urlCodeToNum(value['code2']); // power
+        // var codeNum3 = (value['code3'] == undefined) ? 0 : urlCodeToNum(value['code3']);
+        // var codeNum4 = (value['code4'] == undefined) ? 0 : urlCodeToNum(value['code4']);
+        switch (thing) {
+        case 'data': return value['data'];
+        case 'pos': return value['pos'];
+        case 'i': return value['i'];
+        case 'inc': return value['inc'];
+        case 'code1': return value['code1'];
+        case 'code2': return value['code2'];
+        case 'code3': return value['code3'];
+        case 'code4': return value['code4'];
+        case 'archetype': return value['archetype'];
+        case 'superStat': return value['superStat'];
+        case 'innateTalent': return value['innateTalent'];
+        case 'talent': return value['talent'];
+        case 'CAMS': return value['CAMS'];
+        case 'travelPower': return value['travelPower'];
+        case 'framework': return value['framework'];
+        case 'power':
+            var power = value['power'];
+            
+            // Add T3 power: Frost Beam
+            if (codeNum1 == 5 && codeNum2 >= 22) power++;
+
+            return power;
+        case 'mask': return value['mask'];
         case 'specializationTree': return value['specializationTree'];
         case 'specialization': return value['specialization'];
         }

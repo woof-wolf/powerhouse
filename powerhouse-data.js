@@ -5,7 +5,7 @@
  *
  * Author: Kyle W T Sherman
  *
- * Time-stamp: <2026-12-24 01:15:00 (woof-wolf)>
+ * Time-stamp: <2026-12-24 03:50:00 (woof-wolf)>
  *============================================================================*/
 
 //==============================================================================
@@ -443,8 +443,9 @@ TravelPower = function(id, name, desc, tip) {
     this.desc = desc;
     this.tip = tip;
     this.advantageList = [];
-    this.code = function() {
-        return numToUrlCode(this.id);
+    // two url codes: this travel power with the advantages picked in mask
+    this.code = function(mask) {
+        return travelPowerToUrlCode(this.id, mask || 0);
     }
     this.getAdvantageList = function(mask) {
         var advantageList = [];
@@ -494,347 +495,648 @@ TravelPower = function(id, name, desc, tip) {
     }
 }
 
-// travel power data
-var dataTravelPower = [];
-
-//------------------------------------------------------------------------------
-// Travel Power Aliases
-//------------------------------------------------------------------------------
-
-dataPowerAlias['R2TP'] = new PowerAlias('R2TP', 'Rank 2', 'Rank 2', 'Increases speed of travel power.');
-dataPowerAlias['R3TP'] = new PowerAlias('R3TP', 'Rank 3', 'Rank 3', 'Increases speed of travel power.');
-
-dataPowerAlias['Impact'] = new PowerAlias('Impact', 'Impact', 'Impact', 'While this travel power is active, you gain a damage bonus which scales with your current speed. This bonus persists for a short time upon losing speed or stopping.');
-dataPowerAlias['Versatility'] = new PowerAlias('Versatility', 'Versatility', 'Versatility', 'While this travel power is active, if you take damage you will receive a stack of Versatility, up to 5 stacks. Versatility increases your movement speed for a short time.');
-dataPowerAlias['Flippin'] = new PowerAlias('Flippin\'', 'Flippin\'', 'Flippin\'', 'While Swinging is active, you gain a bonus to your ability to dodge attacks.');
-dataPowerAlias['Earthen Embrace'] = new PowerAlias('Earthen Embrace', 'Earthen Embrace', 'Earthen Embrace', 'While tunneling, you will gain a stack of Earthen Embrace every 3 seconds, up to 6 stacks. Earthen Embrace increases your resistance to all types of damage. These stacks will persist for a short time after you stop tunneling.');
-
-//------------------------------------------------------------------------------
-// Travel Power Data
-//------------------------------------------------------------------------------
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, null, null, null);
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Flight', '<img src="img/travel-icons/TravelPower_Flight.png" />&nbsp;Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Superjump', '<img src="img/travel-icons/TravelPower_Superjump.png" />&nbsp;Superjump', 'Able to leap tall building and enormous distances in a single bound.<br /><br />Tap<br />+ Greatly increases jump height and the speed you move while jumping.<br />+ While out of combat, your jump height and speed will increase over several stages.<br />- While in combat, your jump height and speed are reduced.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum jump height and speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, 'Rebounding Resilience', 'Rebounding Resilience', 2, null, 'While Superjump is active, holds are more difficult to land on you.'));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Superspeed', '<img src="img/travel-icons/TravelPower_Superspeed.png" />&nbsp;Superspeed', 'Faster than a speeding bullet isn\\\'t just a metaphor in your case.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Acrobatics', '<img src="img/travel-icons/TravelPower_Acrobatics.png" />&nbsp;Acrobatics', 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\\\'t dream of.<br /><br />Tap<br />+ Increases run speed, jump height, and the speed you move while jumping.<br />+ While out of combat, your run speed, jump height, and jump speed will increase over several stages.<br />- The run speed, jump height, and jump speed granted are not as large as the run speed granted by Superspeed or the jump height and jump speed granted by Superjump.<br />- While in combat, your run speed, jump height, and jump speed are reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Versatility'].name, dataPowerAlias['Versatility'].desc, 2, null, dataPowerAlias['Versatility'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Mach Speed', '<img src="img/travel-icons/TravelPower_MachSpeed.png" />&nbsp;Mach Speed', 'Faster than a speeding bullet isn\\\'t just a metaphor in your case.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Athletics', '<img src="img/travel-icons/TravelPower_Athletics.png" />&nbsp;Athletics', 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\\\'t dream of.<br /><br />Tap<br />+ Increases run speed, jump height, and the speed you move while jumping.<br />+ While out of combat, your run speed, jump height, and jump speed will increase over several stages.<br />- The run speed, jump height, and jump speed granted are not as large as the run speed granted by Superspeed or the jump height and jump speed granted by Superjump.<br />- While in combat, your run speed, jump height, and jump speed are reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Versatility'].name, dataPowerAlias['Versatility'].desc, 2, null, dataPowerAlias['Versatility'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Teleportation', '<img src="img/travel-icons/TravelPower_Teleportation.png" />&nbsp;Teleportation', 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.<br /><br />Click<br />+ Phases you out of the normal plane of existence.<br />+ While phased, you are able to move at high speeds in any direction for several seconds.<br />+ If you exit the phased state above ground, you will slowly fall to the ground.<br />+ Teleportation has no speed penalty from combat.<br />+ Teleportation does not affect the Energy Cost of your powers.<br />- No powers can be activated while phased.<br />- You do not recover Health or Energy while phased.<br />- Healing has minimal effect on you while phased.<br />- The strain of entering Teleportation while you are in combat is difficult to maintain, causing you to only be able to maintain Teleportation for 2 seconds if you enter during combat.<br />- If you enter combat within 60 seconds of leaving Teleportation, you will be affected by phase sickness and will be unable to activate Teleportation again for a short time.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Ice Slide', '<img src="img/travel-icons/TravelPower_IceSlide.png" />&nbsp;Ice Slide', 'Laying out a path of ice ahead of you, you slide and glide your way through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Slightly higher top speed than basic flight.<br />+ Moves more slowly when moving up, but at greater speeds when moving down.<br />+ While out of combat, flight speed gradually increase over several stages.<br />- While in combat, flight speed is reduced.<br />- Less maneuverable than basic flight.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Ice Slide activates at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Swinging', '<img src="img/travel-icons/TravelPower_Swinging.png" />&nbsp;Swinging', 'The world is your playground, you are able to swing to wherever you need to go.<br /><br />Tap<br />+ Replaces jump while you are in the air.<br />+ Shoots a line of tensile material towards the closest stabilizing object.<br />+ While swinging, you will move more quickly along the downswing and slow down on the upswing.<br />+ Tapping jump while swinging will release the line and grant you a small burst of speed.<br />- While active the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Flippin'].name, dataPowerAlias['Flippin'].desc, 2, null, dataPowerAlias['Flippin'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Tunneling', '<img src="img/travel-icons/TravelPower_Tunneling.png" />&nbsp;Tunneling', 'You are one with the earth and able to move through the ground with amazing speed.<br /><br />Click<br />+ Digs you into the ground.<br />+ While underground, you are undetectable by enemies.<br />+ Tunneling allows you to move at increased speeds.<br />- Other powers cannot be used while tunneling.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Earthen Embrace'].name, dataPowerAlias['Earthen Embrace'].desc, 2, null, dataPowerAlias['Earthen Embrace'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Jet Boots', '<img src="img/travel-icons/TravelPower_JetBoots.png" />&nbsp;Jet Boots', 'With the use of sufficiently advanced technology, these Jet Boots propel you through the air with great speed.<br /><br />Click<br />+ Grants flight<br />+ Highest top speed of all flight powers.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Rocket Jump', '<img src="img/travel-icons/TravelPower_RocketJump.png" />&nbsp;Rocket Jump', 'The high-impact propulsion system installed in your boots allows you to leap over enormous buildings and long distances in a single propulsion blast.<br /><br />Tap<br />+ Greatly increases jump height and the speed you move while jumping.<br />+ While out of combat, your jump height and speed will increase over several stages.<br />- While in combat, your jump height and speed are reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum jump height and speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Fire Flight', '<img src="img/travel-icons/TravelPower_FireFlight.png" />&nbsp;Fire Flight', 'You burst into flames and take to the sky like a blazing meteor.<br /><br />Tap<br />+ Grants flight in a fiery shroud.<br />+ Maneuverability equal to basic flight.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, you enter flight at maximum speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Hover Disk', '<img src="img/travel-icons/TravelPower_HoverDisk.png" />&nbsp;Hover Disk', 'You call upon your Anti-Gravitonic Repulsor Lift (Anti-G.R.L. for short) to help you reach great heights.<br /><br />Tap<br />+ Grants flight.<br />+ Slightly higher top speed than basic flight.<br />+ While out of combat, flight speed gradually increase over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Hover Disk activates at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Earth Flight', '<img src="img/travel-icons/TravelPower_EarthFlight.png" />&nbsp;Earth Flight', 'Your power over matter allows you to levitate other objects to keep you afloat, allowing you to have your head in the clouds while keeping your feet on the ground.<br /><br />Tap<br />+ Grants flight.<br />+ While out of combat, flight speed gradually increase over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Earth Flight activates at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Lightspeed', '<img src="img/travel-icons/TravelPower_Lightspeed.png" />&nbsp;Lightspeed', 'Approach the speed of light, and leave a trail of illumination to prove it.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Rainbow Flight', '<img src="img/travel-icons/TravelPower_RainbowFlight.png" />&nbsp;Rainbow Flight', 'Your power over the light spectrum allows you to soar through the air while putting on a light show, dazzling all around you.<br /><br />Tap<br />+ Grants flight.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Rainbow Flight activates at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Rainbow Flight: Cloud', '<img src="img/travel-icons/TravelPower_RainbowFlightCloud.png" />&nbsp;Rainbow Flight: Cloud', 'Your power over the elements allows you to levitate upon a cloud, leaving behind a trail of colored light wherever you pass.<br /><br />Tap<br />+ Grants flight.<br />+ Slightly higher top speed than basic flight.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Rainbow Flight activates at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Phoenix Flight', '<img src="img/travel-icons/TravelPower_PhoenixFlight.png" />&nbsp;Phoenix Flight', 'Take flight on the wings of the phoenix. These new wings will make villains burn with envy.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Tornado Flight', '<img src="img/travel-icons/TravelPower_TornadoFlight.png" />&nbsp;Tornado Flight', 'Bend the elements to your will and take to the air via conjured tornado.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Magic Carpet', '<img src="img/travel-icons/TravelPower_MagicCarpet.png" />&nbsp;Magic Carpet', 'Your power over matter allows you to levitate other objects to keep you afloat, allowing you to have your head in the clouds while keeping your feet on the ground.<br /><br />Click<br />+ Grants flight<br />+ Highest top speed of all flight powers.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Jet Pack', '<img src="img/travel-icons/TravelPower_JetPack.png" />&nbsp;Jet Pack', 'Strap in and hold on! Equip the Jet Pack of your choice and take to the skies.<br /><br />Note: If you do not have a Jet Pack equipped this power will behave like Jet Boots Flight, with different FX and animations.<br /><br />Click<br />+ Grants flight<br />+ Highest top speed of all flight powers.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Slightly less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Heroic Flight', '<img src="img/travel-icons/TravelPower_HeroicFlight.png" />&nbsp;Heroic Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, 'Fanfare', 'Fanfare', 0, null, 'Adds fanfare music to the activation of the power.'));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Power Flight', '<img src="img/travel-icons/TravelPower_PowerFlight.png" />&nbsp;Power Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Scarab Tunneling', '<img src="img/travel-icons/TravelPower_ScarabTunneling.png" />&nbsp;Scarab Tunneling', 'You are one with the earth and able to move through the ground with amazing speed.<br /><br />Click<br />+ Digs you into the ground.<br />+ While underground, you are undetectable by enemies.<br />+ Tunneling allows you to move at increased speeds.<br />- Other powers cannot be used while tunneling.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, 'Scarab Embrace', 'Scarab Embrace', 2, null, dataPowerAlias['Earthen Embrace'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Blazing Speed', '<img src="img/travel-icons/TravelPower_BlazingSpeed.png" />&nbsp;Blazing Speed', 'You move so fast you ignite the very ground under your feet, leaving swaths of fire in your wake.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, 'Blazing Impact', 'Blazing Impact', 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Lightning Flash', '<img src="img/travel-icons/TravelPower_LightningFlash.png" />&nbsp;Lightning Flash', 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.<br /><br />Click<br />+ Phases you out of the normal plane of existence.<br />+ While phased, you are able to move at high speeds in any direction for several seconds.<br />+ If you exit the phased state above ground, you will slowly fall to the ground.<br />+ Lightning Flash has no speed penalty from combat.<br />+ Lightning Flash does not affect the Energy Cost of your powers.<br />- No powers can be activated while phased.<br />- You do not recover Health or Energy while phased.<br />- Healing has minimal effect on you while phased.<br />- The strain of entering Lightning Flash while you are in combat is difficult to maintain, causing you to only be able to maintain Lightning Flash for 2 seconds if you enter during combat.<br />- If you enter combat within 60 seconds of leaving Lightning Flash, you will be affected by phase sickness and will be unable to activate Lightning Flash again for a short time.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Electric Arc', '<img src="img/travel-icons/TravelPower_ElectricArc.png" />&nbsp;Electric Arc', 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.<br /><br />Click<br />+ Phases you out of the normal plane of existence.<br />+ While phased, you are able to move at high speeds in any direction for several seconds.<br />+ If you exit the phased state above ground, you will slowly fall to the ground.<br />+ Electric Arc has no speed penalty from combat.<br />+ Electric Arc does not affect the Energy Cost of your powers.<br />- No powers can be activated while phased.<br />- You do not recover Health or Energy while phased.<br />- Healing has minimal effect on you while phased.<br />- The strain of entering Electric Arc while you are in combat is difficult to maintain, causing you to only be able to maintain Electric Arc for 2 seconds if you enter during combat.<br />- If you enter combat within 60 seconds of leaving Electric Arc, you will be affected by phase sickness and will be unable to activate Electric Arc again for a short time.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Snowball Roll', '<img src="img/travel-icons/TravelPower_SnowballRoll.png" />&nbsp;Snowball Roll', 'Curl up and roll away at super speeds.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Distortion Superspeed', '<img src="img/travel-icons/TravelPower_DistortionSuperspeed.png" />&nbsp;Distortion Superspeed', 'You don\\\'t move around the world; the world moves around you.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Displacement Superspeed', '<img src="img/travel-icons/TravelPower_DisplacementSuperspeed.png" />&nbsp;Displacement Superspeed', 'You don\\\'t move around the world; the world moves around you.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Distortion Acrobatics', '<img src="img/travel-icons/TravelPower_DistortionAcrobatics.png" />&nbsp;Distortion Acrobatics', 'Your ability to distort the very fabric of reality allows you to move in ways incomprehensible to the average person.<br /><br />Tap<br />+ Increases run speed, jump height, and the speed you move while jumping.<br />+ While out of combat, your run speed, jump height, and jump speed will increase over several stages.<br />- The run speed, jump height, and jump speed granted are not as large as the run speed granted by Superspeed or the jump height and jump speed granted by Superjump.<br />- While in combat, your run speed, jump height, and jump speed are reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Versatility'].name, dataPowerAlias['Versatility'].desc, 2, null, dataPowerAlias['Versatility'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Displacement Acrobatics', '<img src="img/travel-icons/TravelPower_DisplacementAcrobatics.png" />&nbsp;Displacement Acrobatics', 'Your ability to distort the very fabric of reality allows you to move in ways incomprehensible to the average person.<br /><br />Tap<br />+ Increases run speed, jump height, and the speed you move while jumping.<br />+ While out of combat, your run speed, jump height, and jump speed will increase over several stages.<br />- The run speed, jump height, and jump speed granted are not as large as the run speed granted by Superspeed or the jump height and jump speed granted by Superjump.<br />- While in combat, your run speed, jump height, and jump speed are reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Versatility'].name, dataPowerAlias['Versatility'].desc, 2, null, dataPowerAlias['Versatility'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Retractable Wings', '<img src="img/travel-icons/TravelPower_RetractableWings.png" />&nbsp;Retractable Wings', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Electro Flight', '<img src="img/travel-icons/TravelPower_ElectroFlight.png" />&nbsp;Electro Flight', 'Arcing with electricity, you take flight and soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Hyper Ball', '<img src="img/travel-icons/TravelPower_HyperBall.png" />&nbsp;Hyper Ball', 'Curl up and roll away at super speeds.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Mystic Flight', '<img src="img/travel-icons/TravelPower_MysticFlight.png" />&nbsp;Mystic Flight', 'Surrounded by mystic energy, you take flight and soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Bat Flight', '<img src="img/travel-icons/TravelPower_BatFlight.png" />&nbsp;Bat Flight', 'Take to the skies as a swarm of bats.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br />- Other powers cannot be used while using Bat Flight.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Scarab Flight', '<img src="img/travel-icons/TravelPower_ScarabFlight.png" />&nbsp;Scarab Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Ooze Tunneling', '<img src="img/travel-icons/TravelPower_OozeTunneling.png" />&nbsp;Ooze Tunneling', 'You are one with the earth and able to move through the ground with amazing speed.<br /><br />Requires level 40.<br /><br />Click<br />+ Melts you into a swift puddle of ooze.<br />+ While oozing, you are undetectable by enemies.<br />+ Ozzing allows you to move at increased speeds.<br />- Other powers cannot be used while oozing.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Earthen Embrace'].name, dataPowerAlias['Earthen Embrace'].desc, 2, null, dataPowerAlias['Earthen Embrace'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Inky Ooze Tunneling', '<img src="img/travel-icons/TravelPower_OozeTunneling.png" />&nbsp;Inky Ooze Tunneling', 'You are one with the earth and able to move through the ground with amazing speed.<br /><br />Requires level 40.<br /><br />Click<br />+ Melts you into a swift puddle of ooze.<br />+ While oozing, you are undetectable by enemies.<br />+ Ozzing allows you to move at increased speeds.<br />- Other powers cannot be used while oozing.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Earthen Embrace'].name, dataPowerAlias['Earthen Embrace'].desc, 2, null, dataPowerAlias['Earthen Embrace'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Metallic Ooze Tunneling', '<img src="img/travel-icons/TravelPower_OozeTunneling.png" />&nbsp;Metallic Ooze Tunneling', 'You are one with the earth and able to move through the ground with amazing speed.<br /><br />Requires level 40.<br /><br />Click<br />+ Melts you into a swift puddle of ooze.<br />+ While oozing, you are undetectable by enemies.<br />+ Ozzing allows you to move at increased speeds.<br />- Other powers cannot be used while oozing.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Earthen Embrace'].name, dataPowerAlias['Earthen Embrace'].desc, 2, null, dataPowerAlias['Earthen Embrace'].tip));
-
-// TODO: get proper image
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Chain Swinging', '<img src="img/travel-icons/TravelPower_Swinging.png" />&nbsp;Chain Swinging', 'The world is your playground, you are able to swing to wherever you need to go.<br /><br />Tap<br />+ Replaces jump while you are in the air.<br />+ Shoots a line of tensile material towards the closest stabilizing object.<br />+ While swinging, you will move more quickly along the downswing and slow down on the upswing.<br />+ Tapping jump while swinging will release the line and grant you a small burst of speed.<br />- While active the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Flippin'].name, dataPowerAlias['Flippin'].desc, 2, null, dataPowerAlias['Flippin'].tip));
-
-// TODO: get proper image
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Energy Swinging', '<img src="img/travel-icons/TravelPower_Swinging.png" />&nbsp;Energy Swinging', 'The world is your playground, you are able to swing to wherever you need to go.<br /><br />Tap<br />+ Replaces jump while you are in the air.<br />+ Shoots a line of tensile material towards the closest stabilizing object.<br />+ While swinging, you will move more quickly along the downswing and slow down on the upswing.<br />+ Tapping jump while swinging will release the line and grant you a small burst of speed.<br />- While active the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Flippin'].name, dataPowerAlias['Flippin'].desc, 2, null, dataPowerAlias['Flippin'].tip));
-
-// TODO: get proper image
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Vine Swinging', '<img src="img/travel-icons/TravelPower_Swinging.png" />&nbsp;Vine Swinging', 'The world is your playground, you are able to swing to wherever you need to go.<br /><br />Tap<br />+ Replaces jump while you are in the air.<br />+ Shoots a line of tensile material towards the closest stabilizing object.<br />+ While swinging, you will move more quickly along the downswing and slow down on the upswing.<br />+ Tapping jump while swinging will release the line and grant you a small burst of speed.<br />- While active the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Flippin'].name, dataPowerAlias['Flippin'].desc, 2, null, dataPowerAlias['Flippin'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Storm Rider', '<img src="img/travel-icons/TravelPower_ElectroFlight.png" />&nbsp;Storm Rider', 'Arcing with electricity, you take flight and soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'R.A.D. Sphere', '<img src="img/travel-icons/TravelPower_HyperBall.png" />&nbsp;R.A.D. Sphere', 'Curl up and roll away at super speeds.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Aethyric Incantation', '<img src="img/travel-icons/TravelPower_MysticFlight.png" />&nbsp;Aethyric Incantation', 'Surrounded by mystic energy, you take flight and soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Energy Slide', '<img src="img/travel-icons/TravelPower_EnergySlide.png" />&nbsp;Energy Slide', 'Harnessing your latent energies, you glide along the ground at amazing speeds.<br /><br />Tap<br />+ While active, your movement and jump speeds are increased and you will slide along the ground.<br />+ Slightly lower top speed than Superspeed.<br />+ Slightly lower maximum jump height than Acrobatics.<br />+ While out of combat, speed gradually increase over several stages.<br />- While in combat, speed is reduced.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Energy Slide activates at maximum speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Flag Speed', '<img src="img/travel-icons/TravelPower_FlagSpeed.png" />&nbsp;Flag Speed', 'These colors DO run.<br /><br />Tap<br />+ Greatly increases your run speed.<br />+ While out of combat, your run speed will increase over several stages.<br />- While in combat, your run speed is reduced, but sill greater than the default run speed.<br />- While active, Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, this power activates at maximum run speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(3, dataPowerAlias['Impact'].name, dataPowerAlias['Impact'].desc, 2, null, dataPowerAlias['Impact'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Millennial Flight', '<img src="img/travel-icons/TravelPower_MillennialFlight.png" />&nbsp;Millennial Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-// TODO: get proper image
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Ninja Vanish', '<img src="img/travel-icons/TravelPower_Teleportation.png" />&nbsp;Ninja Vanish', 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.<br /><br />Click<br />+ Phases you out of the normal plane of existence.<br />+ While phased, you are able to move at high speeds in any direction for several seconds.<br />+ If you exit the phased state above ground, you will slowly fall to the ground.<br />+ Teleportation has no speed penalty from combat.<br />+ Teleportation does not affect the Energy Cost of your powers.<br />- No powers can be activated while phased.<br />- You do not recover Health or Energy while phased.<br />- Healing has minimal effect on you while phased.<br />- The strain of entering Teleportation while you are in combat is difficult to maintain, causing you to only be able to maintain Teleportation for 2 seconds if you enter during combat.<br />- If you enter combat within 60 seconds of leaving Teleportation, you will be affected by phase sickness and will be unable to activate Teleportation again for a short time.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Cape Glide', '<img src="img/travel-icons/TravelPower_CapeGlide.png" />&nbsp;Cape Glide', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Shadow Wings', '<img src="img/travel-icons/TravelPower_ShadowWings.png" />&nbsp;Shadow Wings', 'Take flight on the wings of darkest shadows.<br /><br />Tap<br />+ Grants flight with a magnificent pair of dark wings.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Shadow Skull Flight', '<img src="img/travel-icons/TravelPower_ShadowSkullFlight.png" />&nbsp;Shadow Skull Flight', 'Take to the skies as a shadowy skull.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br />- Other powers cannot be used while using Shadow Skull Flight.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Ninja Leaves', '<img src="img/travel-icons/TravelPower_NinjaLeaves.png" />&nbsp;Ninja Leaves', 'By vanishing in a flurry of leaves you are able to move between two points in nearly the blink of an eye.<br /><br />Click<br />+ Lets you vanish in a flurry of leaves.<br />+ While hidden, you are able to move at high speeds in any direction for several seconds.<br />+ If you exit the hidden state above ground, you will slowly fall to the ground.<br />+ Ninja Leaves has no speed penalty from combat.<br />+ Ninja Leaves does not affect the Energy Cost of your powers.<br />- No powers can be activated while hidden.<br />- You do not recover Health or Energy while hidden.<br />- Healing has minimal effect on you while hidden.<br />- The strain of entering a hidden state while you are in combat is difficult to maintain, causing you to only be able to maintain it for 2 seconds if you enter during combat.<br />- If you enter combat within 60 seconds of leaving the hidden state, you will be affected by weakness and will be unable to activate Ninja Leaves again for a short time.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Flag Flight', '<img src="img/travel-icons/TravelPower_Flight.png" />&nbsp;Flag Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Canadian Flag Flight', '<img src="img/travel-icons/TravelPower_Flight.png" />&nbsp;Canadian Flag Flight', 'The quintessential superhero power, flight allows you to soar through the air.<br /><br />Tap<br />+ Grants flight.<br />+ Greatest maneuverability of any flight power.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged you enter flight at maximum flight speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
-
-dataTravelPower[dataTravelPower.length] = new TravelPower(dataTravelPower.length, 'Hoverboard', '<img src="img/travel-icons/TravelPower_Hoverboard.png" />&nbsp;Hoverboard', 'You slip and slide your way through the air on your powered hoverboard.<br /><br /><b>This power can be unlocked from a Frozen Lockbox drop.</b><br /><br />Tap<br />+ Grants a limited form of flight that will slowly loose altitude if you are not moving to counter it.<br />+ Slightly higher top speed than basic flight.<br />+ Moves more slowly when moving up, but at greater speeds when moving down.<br />+ While out of combat, flight speed gradually increases over several stages.<br />- While in combat, flight speed is reduced.<br />- Less maneuverability than basic flight.<br />- While active, the Energy Cost of all powers is increased and your Energy Generation is reduced.<br /><br />Charge<br />+ When fully charged, Hoverboard activates at maximum speed.');
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(1, dataPowerAlias['R2TP'].name, dataPowerAlias['R2TP'].desc, 1, null, dataPowerAlias['R2TP'].tip));
-dataTravelPower[dataTravelPower.length-1].advantageList.push(new PowerAdvantage(2, dataPowerAlias['R3TP'].name, dataPowerAlias['R3TP'].desc, 1, 1, dataPowerAlias['R3TP'].tip));
+// HOW TO ADD A TRAVEL POWER
+//   1. Add a line to dataTravelPowerGroup below. Its position in the list will be its position in the menu.
+//   2. Assign it the id in travelPowerNextId, located above the list, then increment travelPowerNextId by 1.
+//      (Powerhouse will show a message with the correct number if this step is forgotten.)
+//   3. Save its icon in the folder of its group, with the group in front of its name and only letters and
+//      digits, such as img/travel-icons/super-speed/SuperSpeed_MachSpeed.png.
+//      (If the file is called something else, add icon: '<Name>'.)
+//   Version updates are not necessary for travel power additions. A new id does not change any link that already exists.
+//
+// NEVER change, swap or reuse an id. Build links store the id, so doing that changes the power in people's saved links.
+// Names, text and menu order can be changed at any time.
+//
+// Fields of a travel power:
+//   id          number stored in build links, from 1 to travelPowerMaxId
+//   name        name shown in the menu
+//   text        which description in travelPowerText it uses
+//   flavor      the sentence at the top of the tooltip (may be left out)
+//   unlock      where it is unlocked, as the game words it (left out if the game does not say)
+//   advantages  extra advantages, from travelPowerAdvantage, 2 at most. Rank 2 and Rank 3 are added to every power.
+//               Links store these by position, so only ever add to the end of the list.
+//   icon        only needed if the icon file is not named after the power
+
+// a link has room for this many travel powers
+var travelPowerMaxId = 185;
+
+// descriptions, one line of the tooltip per entry
+var travelPowerText = {
+    flight: [
+        'Tap',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    superjump: [
+        'Tap',
+        '+ Greatly increases jump height and the speed you move while jumping.',
+        '+ While out of combat, your jump height and speed will increase over several stages.',
+        '- While in combat, your jump height and speed are reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, this power activates at maximum jump height and speed.',
+    ],
+    superspeed: [
+        'Tap',
+        '+ Greatly increases your run speed.',
+        '+ While out of combat, your run speed will increase over several stages.',
+        '- While in combat, your run speed is reduced, but still greater than the default run speed.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, this power activates at maximum run speed.',
+    ],
+    acrobatics: [
+        'Tap',
+        '+ Increases run speed, jump height, and the speed you move while jumping.',
+        '+ While out of combat, your run speed, jump height and jump speed will increase over several stages.',
+        '- The run speed, jump height and jump speed granted are not as large as the run speed granted by Superspeed or the jump height and jump speed granted by Superjump.',
+        '- While in combat, your run speed, jump height and jump speed are reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, acrobatics activates at maximum run speed.',
+    ],
+    teleport: [
+        'Click',
+        '+ Phases you out of the normal plane of existence.',
+        '+ While phased, you are able to move at high speeds in any direction for several seconds.',
+        '+ If you exit the phased state above the ground, you will slowly fall to the ground.',
+        '- No powers can be activated while phased.',
+        '- You do not recover health or energy while phased.',
+        '- Healing has minimal effect on you while phased.',
+        '- The strain of entering Teleport while you are in combat is difficult to maintain, causing you to only be able to maintain Teleportation for a shorter amount of time if you enter during combat.',
+        '- If you enter combat immediately after leaving Teleport, you will be affected by phase sickness and will be unable to activate Teleport again for a short time.',
+    ],
+    iceSlide: [
+        'Tap',
+        '+ Grants a limited form of flight that will slowly lose altitude if you are not moving to counter it.',
+        '+ Slightly higher top speed than basic flight.',
+        '+ Moves more slowly when moving up, but at greater speeds when moving down.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, Ice Slide activates at maximum speed.',
+    ],
+    swinging: [
+        'Tap',
+        '+ Replaces jump while you are in the air.',
+        '+ Shoots a line of tensile material towards the closest stabilizing object.',
+        '+ While swinging, you will move more quickly along the downswing and slow down on the upswing.',
+        '+ Tapping jump while swinging will release the line and grant you a small burst of speed.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+    ],
+    tunneling: [
+        'Click',
+        '+ You dig into the ground and move at increased speeds.',
+        '+ While in this state, you are undetectable to most enemies.',
+        '- Other powers cannot be used while using this travel power.',
+    ],
+    jetFlight: [
+        'Click',
+        '+ Grants flight.',
+        '+ Highest top speed of all flight powers.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Slightly less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+    ],
+    fireFlight: [
+        'Tap',
+        '+ Grants flight in a fiery shroud.',
+        '+ Maneuverability equal to basic flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    hoverDisk: [
+        'Tap',
+        '+ Grants flight.',
+        '+ Slightly higher top speed than basic flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Slightly less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, Hover Disk activates at maximum flight speed.',
+    ],
+    rainbowFlight: [
+        'Tap',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Slightly less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, Rainbow Flight activates at maximum flight speed.',
+    ],
+    magicCarpet: [
+        'Tap',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Slightly less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, Magic Carpet Flight activates at maximum flight speed.',
+    ],
+    electricArc: [
+        'Click',
+        '+ Turns you into pure energy.',
+        '+ While other teleports will hide your appearance while phased out, you will be visible while using this one.',
+        '+ While phased, you are able to move at high speeds in any direction for several seconds.',
+        '+ If you exit the phased state above the ground, you will slowly fall to the ground.',
+        '- No powers can be activated while phased.',
+        '- You do not recover health or energy while phased.',
+        '- Healing has minimal effect on you while phased.',
+        '- The strain of entering Teleport while you are in combat is difficult to maintain, causing you to only be able to maintain Teleportation for a shorter amount of time if you enter during combat.',
+        '- If you enter combat immediately after leaving Teleport, you will be affected by phase sickness and will be unable to activate Teleport again for a short time.',
+    ],
+    batFlight: [
+        'Tap',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '- Other powers cannot be used while using Bat Flight.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    oozeTunneling: [
+        'Click',
+        '+ You melt into a puddle of ooze and move at increased speeds.',
+        '+ While in this state, you are undetectable to most enemies.',
+        '- Other powers cannot be used while using this travel power.',
+    ],
+    energySlide: [
+        'Tap',
+        '+ While active, your movement and jump speeds are increased and you will slide along the ground.',
+        '+ While out of combat, speed gradually increases over several stages.',
+        '- While in combat, speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, activates at maximum speed.',
+    ],
+    ninjaVanish: [
+        'Click',
+        '+ Lets you vanish in an instant.',
+        '+ While hidden, increases run speed, jump height, and the speed you move while jumping by a small amount.',
+        '+ This power has no speed penalty from combat.',
+        '+ This power does not affect the energy cost of your powers.',
+        '- No powers can be activated while hidden.',
+        '- You do not recover health or energy while hidden.',
+        '- Healing has minimal effect on you while hidden.',
+        '- The strain of entering a hidden state while you are in combat is difficult to maintain, causing you to only be able to maintain it for 2 seconds if you enter during combat.',
+        '- If you enter combat within 60 seconds of leaving the hidden state, you will be affected by weakness and will be unable to activate this power again for a short time.',
+    ],
+    capeGlide: [
+        'Tap',
+        '+ Grants flight.',
+        '+ Greatest maneuverability of any flight power.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '+ While active, you may only use powers that target yourself.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    shadowWings: [
+        'Tap',
+        '+ Grants flight with a magnificent pair of dark wings.',
+        '+ Greatest maneuverability of any flight power.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    skullFlight: [
+        'Tap',
+        '+ Grants flight.',
+        '+ Greatest maneuverability of any flight power.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '- Other powers cannot be used while using Shadow Skull Flight.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    ninjaLeaves: [
+        'Click',
+        '+ Lets you vanish in a flurry of leaves.',
+        '+ While hidden, you are able to move at high speeds in any direction for several seconds.',
+        '+ If you exit the hidden state above the ground, you will slowly fall to the ground.',
+        '+ Ninja Leaves has no speed penalty from combat.',
+        '+ Ninja Leaves does not affect the energy cost of your powers.',
+        '- No powers can be activated while hidden.',
+        '- You do not recover health or energy while hidden.',
+        '- Healing has minimal effect on you while hidden.',
+        '- The strain of entering a hidden state while you are in combat is difficult to maintain, causing you to only be able to maintain it for 2 seconds if you enter during combat.',
+        '- If you enter combat within 60 seconds of leaving the hidden state, you will be affected by weakness and will be unable to activate Ninja Leaves again for a short time.',
+    ],
+    hoverboard: [
+        'Tap',
+        '+ Grants a limited form of flight that will slowly lose altitude if you are not moving to counter it.',
+        '+ Slightly higher top speed than basic flight.',
+        '+ Moves more slowly when moving up, but at greater speeds when moving down.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- Less maneuverability than basic flight.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, Hoverboard activates at maximum speed.',
+    ],
+    tricolorSuperspeed: [
+        'Tap',
+        '+ The colors that trail behind you are dependent on the 2nd, 3rd and 4th colors of your chest costume.',
+        '+ Greatly increases your run speed.',
+        '+ While out of combat, your run speed will increase over several stages.',
+        '- While in combat, your run speed is reduced, but still greater than the default run speed.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, superspeed activates at maximum run speed.',
+    ],
+    tricolorFlight: [
+        'Tap',
+        '+ The colors that trail behind you are dependent on the 2nd, 3rd and 4th colors of your chest costume.',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+    wildSpeed: [
+        'Tap',
+        '+ Greatly increases your run speed.',
+        '+ While out of combat, your run speed will increase over several stages.',
+        '- You can only use powers that affect yourself while using this travel power.',
+        '- While in combat, your run speed is reduced, but still greater than the default run speed.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '',
+        'Charge',
+        '+ When fully charged, this power activates at maximum run speed.',
+    ],
+    frostBite: [
+        'Click',
+        '+ Phases you out of the normal plane of existence.',
+        '+ While other teleports will hide your appearance, you will be visible to others while using this one.',
+        '+ While phased, you are able to move at high speeds in any direction for several seconds.',
+        '+ If you exit the phased state above the ground, you will slowly fall to the ground.',
+        '- No powers can be activated while phased.',
+        '- You do not recover health or energy while phased.',
+        '- Healing has minimal effect on you while phased.',
+        '- The strain of entering Teleport while you are in combat is difficult to maintain, causing you to only be able to maintain Teleportation for a shorter amount of time if you enter during combat.',
+        '- If you enter combat immediately after leaving Teleport, you will be affected by phase sickness and will be unable to activate Teleport again for a short time.',
+    ],
+    broomstick: [
+        'Tap',
+        '+ Grants flight.',
+        '+ While out of combat, flight speed gradually increases over several stages.',
+        '- While in combat, flight speed is reduced.',
+        '- While active, the Energy cost of all powers is increased and your Energy Generation is reduced.',
+        '- Other powers cannot be used while using Broomstick Flight.',
+        '',
+        'Charge',
+        '+ When fully charged you enter flight at maximum flight speed.',
+    ],
+};
+
+// advantages (the tooltip has one entry per line)
+var travelPowerAdvantage = {
+    rank2: {
+        name: 'Rank 2', points: 1,
+        text: [
+            'Requires level 20.',
+            'Increases speed of travel power.',
+        ],
+    },
+    rank3: {
+        name: 'Rank 3', points: 1,
+        text: [
+            'Requires level 40.',
+            'Increases speed of travel power.',
+        ],
+    },
+    reboundingResilience: {
+        name: 'Rebounding Resilience', points: 2,
+        text: [
+            '+ While this power is active, Holds are more difficult to land on you.',
+        ],
+    },
+    highManeuverability: {
+        name: 'High Maneuverability', points: 2,
+        text: [
+            '+ While this power is active, if you take damage you will receive a stack of Charged Up.',
+            '+ Charged Up increases your movement speed for a short time.',
+            '+ Each stack lasts 12 sec. Stacks up to 3 times.',
+        ],
+    },
+    impact: {
+        name: 'Impact', points: 2,
+        text: [
+            '+ While this travel power is active, you gain a damage bonus which scales with your current speed.',
+            '+ The effect persists for a short time upon losing speed or stopping.',
+            '+ The effect expires once engaged in combat.',
+            '+ Boosts your damage by up to 50% for 5 sec.',
+        ],
+    },
+    versatility: {
+        name: 'Versatility', points: 2,
+        text: [
+            '+ While Acrobatics is active, if you take damage you will receive a stack of Charged Up.',
+            '+ Charged Up increases your movement speed for a short time and can stack up to 5 times.',
+            '+ Each stack lasts 12 sec.',
+        ],
+    },
+    flippin: {
+        name: 'Flippin\'', points: 2,
+        text: [
+            '+ While Swinging is active, you gain a bonus to your ability to dodge and avoid attacks.',
+            '+ Grants +5% Dodge Chance and +21% Avoidance.',
+        ],
+    },
+    earthenEmbrace: {
+        name: 'Earthen Embrace', points: 2,
+        text: [
+            '+ While Tunneling, you will gain a stack of Earthen Embrace, increasing your resistance to all damage. This amount scales with your Superstats.',
+            '+ These stacks will persist for a short time after you stop tunneling.',
+            '+ You gain a stack every 3 sec, up to 6 stacks. Each stack lasts 20 sec.',
+        ],
+    },
+    fanfare: {
+        name: 'Fanfare', points: 0,
+        text: [
+            'Adds fanfare music to the activation of the power!',
+        ],
+    },
+    scarabEmbrace: {
+        name: 'Scarab Embrace', points: 2,
+        text: [
+            '+ While Tunneling, you will gain a stack of Earthen Embrace, increasing your resistance to all damage. This amount scales with your Superstats.',
+            '+ These stacks will persist for a short time after you stop tunneling.',
+            '+ You gain a stack every 3 sec, up to 6 stacks. Each stack lasts 20 sec.',
+        ],
+    },
+    blazingImpact: {
+        name: 'Blazing Impact', points: 2,
+        text: [
+            '+ While this travel power is active, you gain a physical damage bonus which scales with your current speed.',
+            '+ This bonus persists for a short time upon losing speed or stopping.',
+        ],
+    },
+    energyRush: {
+        name: 'Energy Rush', points: 2,
+        text: [
+            '+ While this travel power is active, and you are not in combat, increase the rate your energy replenishes itself.',
+            '+ While this travel power is active, when your energy is high, grants a stack of Charged Up, increasing your movement speed for a short time.',
+            '+ Charged Up: one stack every 2 sec while your energy is above 70%, up to 3 stacks. Each stack lasts 12 sec.',
+        ],
+    },
+};
+
+// the travel powers, in menu order
+// (each group is an icon at the top of the menu that shows its name when hovered: icon is the end of a file name in its folder)
+var travelPowerNextId = 140; // the id for the next travel power you add
+var dataTravelPowerGroup = [
+    {name: 'Flight', icon: 'Flight', powers: [
+        {id: 1, name: 'Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 22, name: 'Jet Pack', text: 'jetFlight', flavor: 'Strap in and hold on! Equip the Jet Pack of your choice and take to the skies! Note: If you do not have a Jet Pack equipped this power will behave like Jet Boots Flight, with different FX and animations.'},
+        {id: 8, name: 'Ice Slide', text: 'iceSlide', flavor: 'Laying out a path of ice ahead of you, you slide and glide your way through the air.'},
+        {id: 11, name: 'Jet Boots', text: 'jetFlight', flavor: 'With the use of sufficiently advanced technology, these Jet Boots propel you through the air with great speed.'},
+        {id: 13, name: 'Fire Flight', text: 'fireFlight', flavor: 'You burst into flames and take to the sky like a blazing meteor.'},
+        {id: 60, name: 'Radiant Fire Flight', text: 'fireFlight', unlock: 'ZEN Store (Limited)', flavor: 'You burst into flames and take to the sky like a blazing meteor.'},
+        {id: 61, name: 'Shadow Fire Flight', text: 'fireFlight', unlock: 'ZEN Store (Limited)', flavor: 'You burst into flames and take to the sky like a blazing meteor.'},
+        {id: 14, name: 'Hover Disk', text: 'hoverDisk', flavor: 'You call upon your Anti-Gravitonic Repulsor Lift (Anti-G.R.L. for short) to help you reach great heights.'},
+        {id: 15, name: 'Earth Flight', text: 'flight', flavor: 'Your power over matter allows you to levitate other objects to keep you afloat, allowing you to have your head in the clouds while keeping your feet on the ground.'},
+        {id: 17, name: 'Rainbow Flight', text: 'rainbowFlight', flavor: 'Your power over the light spectrum allows you to soar through the air while putting on a light show, dazzling all around you.'},
+        {id: 18, name: 'Rainbow Flight: Cloud', text: 'flight', flavor: 'Your power over the elements allows you to levitate yourself upon a cloud, leaving behind a trail of colored light wherever you pass.'},
+        {id: 19, name: 'Phoenix Flight', text: 'flight', flavor: 'Take flight on the wings of the phoenix. These new wings will make villains burn with envy.'},
+        {id: 62, name: 'Radiant Phoenix Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'Take flight on the wings of the phoenix. These new wings will make villains burn with envy.'},
+        {id: 63, name: 'Shadow Phoenix Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'Take flight on the wings of the phoenix. These new wings will make villains burn with envy.'},
+        {id: 20, name: 'Tornado Flight', text: 'flight', flavor: 'Bend the elements to your will and take to the air via conjured tornado!'},
+        {id: 21, name: 'Magic Carpet', text: 'magicCarpet', flavor: 'Your power over matter allows you to levitate other objects to keep you afloat, allowing you to have your head in the clouds while keeping your feet on the ground.'},
+        {id: 23, name: 'Heroic Flight', text: 'flight', advantages: ['fanfare'], flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 24, name: 'Power Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 64, name: 'Radiant Power Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 65, name: 'Shadow Power Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 66, name: 'Prismatic Power Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 34, name: 'Retractable Wings', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 35, name: 'Electro Flight', text: 'flight', unlock: 'Scion Lockbox', flavor: 'Harnessing your electrical energies, you glide along the ground at amazing speeds.'},
+        {id: 37, name: 'Mystic Flight', text: 'flight', flavor: 'Surrounded by mystic energy, you take flight and soar through the air.'},
+        {id: 38, name: 'Bat Flight', text: 'batFlight', unlock: 'Questionite Store', flavor: 'Take to the skies as a swarm of bats!'},
+        {id: 39, name: 'Scarab Flight', text: 'flight', unlock: 'Questionite Store', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 46, name: 'Storm Rider', text: 'flight', unlock: 'Questionite Store (Limited)', flavor: 'Arcing with electricity, you take flight and soar through the air.'},
+        {id: 48, name: 'Aethyric Incantation', text: 'flight', unlock: 'Questionite Store (Limited)', flavor: 'Surrounded by mystic energy, you take flight and soar through the air.'},
+        {id: 51, name: 'Millennial Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 73, name: 'Shadow Millennial Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 74, name: 'Radiant Millennial Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 75, name: 'Prismatic Millennial Flight', text: 'flight', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 53, name: 'Cape Glide', text: 'capeGlide', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 54, name: 'Shadow Wings', text: 'shadowWings', flavor: 'Take flight on the wings of darkest shadows.'},
+        {id: 55, name: 'Shadow Skull Flight', text: 'skullFlight', unlock: 'Questionite Store', flavor: 'Take to the skies as a shadowy skull!'},
+        {id: 57, name: 'Flag Flight', text: 'flight', unlock: 'Patriot Event', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 58, name: 'Canadian Flag Flight', text: 'flight', unlock: 'Patriot Event', flavor: 'The quintessential superhero power, flight allows you to soar through the air.'},
+        {id: 59, name: 'Hoverboard', text: 'hoverboard', flavor: 'You slip and slide your way through the air on your powered hoverboard.'},
+        {id: 80, name: 'Tricolor Flight (Vertical)', text: 'tricolorFlight', unlock: 'Questionite Store', flavor: 'Leave a trail of colors behind you.'},
+        {id: 81, name: 'Tricolor Flight (Horizontal)', text: 'tricolorFlight', unlock: 'Questionite Store', flavor: 'Leave a trail of colors behind you.'},
+        {id: 84, name: 'Arcane Flight', text: 'flight', unlock: 'Arcane Lockbox'},
+        {id: 109, name: 'Stoic Flight', text: 'flight', unlock: 'Shaolin Lockbox', flavor: 'Fly around in style.'},
+        {id: 113, name: 'Bubble Flight', text: 'flight', unlock: 'Aquatic Lockbox'},
+        {id: 116, name: 'Electric Hover Disk', text: 'hoverDisk', unlock: 'Scion Lockbox', flavor: 'Harnessing your electrical energies, you are able to fly around at great speeds.'},
+        {id: 118, name: 'Overseer Flight', text: 'flight', unlock: 'Questionite Store (Limited)', flavor: 'Take to the skies!'},
+        {id: 119, name: 'Regal Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'Take to the skies in style!'},
+        {id: 124, name: 'Broomstick Flight', text: 'broomstick', unlock: 'Bloodmoon Event', flavor: 'Take to the skies on a broom!'},
+        {id: 137, name: 'Cloud Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'Your power over the elements allows you to levitate yourself upon a cloud.'},
+        {id: 138, name: 'Dark Cloud Flight', text: 'flight', unlock: 'ZEN Store (Limited)', flavor: 'Your power over the elements allows you to levitate yourself upon a cloud.'},
+    ]},
+    {name: 'Super Speed', icon: 'Superspeed', powers: [
+        {id: 3, name: 'Superspeed', text: 'superspeed', advantages: ['impact'], flavor: 'Faster than a speeding bullet isn\'t just a metaphor in your case.'},
+        {id: 5, name: 'Mach Speed', text: 'superspeed', advantages: ['impact'], flavor: 'Faster than a speeding bullet isn\'t just a metaphor in your case.'},
+        {id: 16, name: 'Light Speed', text: 'superspeed', advantages: ['impact'], flavor: 'Approach the speed of light, and leave a trail of illumination to prove it.'},
+        {id: 26, name: 'Blazing Speed', text: 'superspeed', advantages: ['blazingImpact'], flavor: 'You move so fast you ignite the very ground under your feet, leaving swaths of fire in your wake.'},
+        {id: 67, name: 'Scorching Speed', text: 'superspeed', advantages: ['blazingImpact'], flavor: 'You move so fast you ignite the very ground under your feet, leaving swaths of fire in your wake.'},
+        {id: 29, name: 'Snowball Roll', text: 'superspeed', unlock: 'Questionite Store', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 30, name: 'Distortion Superspeed', text: 'superspeed', advantages: ['impact'], flavor: 'You don\'t move around the world - the world moves around you.'},
+        {id: 31, name: 'Displacement Superspeed', text: 'superspeed', advantages: ['impact'], flavor: 'You don\'t move around the world - the world moves around you.'},
+        {id: 36, name: 'Hyper Ball', text: 'superspeed', unlock: 'Questionite Store', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 47, name: 'R.A.D. Sphere', text: 'superspeed', unlock: 'Questionite Store (Limited)', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 50, name: 'Flag Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Patriot Event', flavor: 'Approach the speed of light, and leave a trail of illumination to prove it.'},
+        {id: 72, name: 'Canadian Flag Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Patriot Event', flavor: 'Approach the speed of light, and leave a trail of illumination to prove it.'},
+        {id: 78, name: 'Tricolor Superspeed (Horizontal)', text: 'tricolorSuperspeed', advantages: ['impact'], unlock: 'Questionite Store', flavor: 'Leave a trail of colors behind you.'},
+        {id: 79, name: 'Tricolor Superspeed (Vertical)', text: 'tricolorSuperspeed', advantages: ['impact'], unlock: 'Questionite Store', flavor: 'Leave a trail of colors behind you.'},
+        {id: 85, name: 'Frost Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Toybox', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 86, name: 'Cold Snap Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Toybox', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 87, name: 'Rainbow Speed', text: 'superspeed', advantages: ['impact'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 88, name: 'Prism Speed', text: 'superspeed', advantages: ['impact'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 97, name: 'Fireball Roll', text: 'superspeed', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 98, name: 'Prismatic Fireball Roll', text: 'superspeed', unlock: 'ZEN Store (Limited)', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 99, name: 'Shadow Fireball Roll', text: 'superspeed', unlock: 'ZEN Store (Limited)', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 100, name: 'Radiant Fireball Roll', text: 'superspeed', unlock: 'ZEN Store (Limited)', flavor: 'Curl up and roll away at super speeds!'},
+        {id: 105, name: 'Lightning Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Rave Lockbox', flavor: 'You move so fast you ignite the very ground under your feet, leaving swaths of fire in your wake.'},
+        {id: 106, name: 'Electric Speed', text: 'superspeed', advantages: ['impact'], unlock: 'Rave Lockbox', flavor: 'You move so fast you ignite the very ground under your feet, leaving swaths of fire in your wake.'},
+        {id: 107, name: 'Wild Speed', text: 'wildSpeed', flavor: 'Let out your wild side!'},
+        {id: 117, name: 'Power Skating', text: 'superspeed', advantages: ['impact'], unlock: 'Secret Identity Lockbox', flavor: 'You move so fast you glide across the ground, leaving a blazing trail of energy behind you.'},
+        {id: 122, name: 'Swift Skating', text: 'superspeed', advantages: ['impact'], unlock: 'ZEN Store (Limited)', flavor: 'You move so fast you glide across the ground.'},
+        {id: 123, name: 'Ice Skating', text: 'superspeed', advantages: ['impact'], unlock: 'ZEN Store (Limited)', flavor: 'You move so fast you glide across the ground, leaving a trail of ice behind you.'},
+    ]},
+    {name: 'Acrobatics', icon: 'Acrobatics', powers: [
+        {id: 4, name: 'Acrobatics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 6, name: 'Athletics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 32, name: 'Distortion Acrobatics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your ability to distort the very fabric of reality allows you to move in ways incomprehensible to the average person.'},
+        {id: 33, name: 'Displacement Acrobatics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your ability to distort the very fabric of reality allows you to move in ways incomprehensible to the average person.'},
+        {id: 49, name: 'Energy Slide', text: 'energySlide', advantages: ['energyRush'], flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 69, name: 'Prismatic Energy Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'ZEN Store (Limited)', flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 70, name: 'Radiant Energy Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'ZEN Store (Limited)', flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 71, name: 'Shadow Energy Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'ZEN Store (Limited)', flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 89, name: 'Rainbow Acrobatics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 90, name: 'Prism Athletics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 92, name: 'Blazing Acrobatics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 93, name: 'Scorching Athletics', text: 'acrobatics', advantages: ['versatility'], flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 101, name: 'Flag Acrobatics', text: 'acrobatics', advantages: ['versatility'], unlock: 'Patriot Event', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 102, name: 'Flag Athletics', text: 'acrobatics', advantages: ['versatility'], unlock: 'Patriot Event', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 103, name: 'Canadian Acrobatics', text: 'acrobatics', advantages: ['versatility'], unlock: 'Patriot Event', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 104, name: 'Canadian Athletics', text: 'acrobatics', advantages: ['versatility'], unlock: 'Patriot Event', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 108, name: 'Scorching Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'Blazing Lockbox', flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 110, name: 'Surf Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'Buccaneer Box', flavor: 'Harnessing your latent energies, you glide along the ground at amazing speeds.'},
+        {id: 115, name: 'Electric Slide', text: 'energySlide', advantages: ['energyRush'], unlock: 'Scion Lockbox', flavor: 'Harnessing your electrical energies, you are able to glide around at great speeds.'},
+        {id: 133, name: 'Tricolor Acrobatics (Horizontal)', text: 'acrobatics', advantages: ['versatility'], unlock: 'Questionite Store', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 134, name: 'Tricolor Acrobatics (Vertical)', text: 'acrobatics', advantages: ['versatility'], unlock: 'Questionite Store', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 135, name: 'Tricolor Athletics (Horizontal)', text: 'acrobatics', advantages: ['versatility'], unlock: 'Questionite Store', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+        {id: 136, name: 'Tricolor Athletics (Vertical)', text: 'acrobatics', advantages: ['versatility'], unlock: 'Questionite Store', flavor: 'Your natural physical gifts allow you to move in ways and at speeds most people wouldn\'t dream of.'},
+    ]},
+    {name: 'Super Jump', icon: 'Superjump', powers: [
+        {id: 2, name: 'Superjump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+        {id: 12, name: 'Rocket Jump', text: 'superjump', flavor: 'The high-impact propulsion system installed in your boots allows you to leap over enormous buildings and long distances in a single propulsion blast!'},
+        {id: 76, name: 'Flag Jump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], unlock: 'Patriot Event', flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+        {id: 77, name: 'Canadian Flag Jump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], unlock: 'Patriot Event', flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+        {id: 91, name: 'Rainbow Jump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+        {id: 111, name: 'Inky Jump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], unlock: 'Corrosive Lockbox', flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+        {id: 112, name: 'Corrosive Jump', text: 'superjump', advantages: ['reboundingResilience', 'highManeuverability'], unlock: 'Corrosive Lockbox', flavor: 'Able to leap tall buildings and enormous distances in a single bound!'},
+    ]},
+    {name: 'Tunneling', icon: 'Tunneling', powers: [
+        {id: 10, name: 'Tunneling', text: 'tunneling', advantages: ['earthenEmbrace'], flavor: 'You are one with the earth and able to move through the ground with amazing speed.'},
+        {id: 25, name: 'Scarab Tunneling', text: 'tunneling', advantages: ['scarabEmbrace'], unlock: 'Questionite Store', flavor: 'You are one with the earth and able to move through the ground with amazing speed.'},
+        {id: 40, name: 'Ooze Tunneling', text: 'oozeTunneling', advantages: ['earthenEmbrace'], unlock: 'Questionite Store', flavor: 'You are able to melt into a puddle of ooze and swiftly move around.'},
+        {id: 41, name: 'Inky Ooze Tunneling', text: 'oozeTunneling', advantages: ['earthenEmbrace'], unlock: 'Questionite Store', flavor: 'You are able to melt into a puddle of ooze and swiftly move around.'},
+        {id: 42, name: 'Metallic Ooze Tunneling', text: 'oozeTunneling', advantages: ['earthenEmbrace'], unlock: 'Questionite Store', flavor: 'You are able to melt into a puddle of ooze and swiftly move around.'},
+        {id: 139, name: 'Slime Tunneling', text: 'oozeTunneling', advantages: ['earthenEmbrace'], unlock: 'Questionite Store', flavor: 'You are able to melt into a puddle of ooze and swiftly move around.'},
+        {id: 68, name: 'Rainbow Slime Tunneling', text: 'oozeTunneling', advantages: ['earthenEmbrace'], unlock: 'Questionite Store', flavor: 'You are able to melt into a puddle of ooze and swiftly move around.'},
+    ]},
+    {name: 'Swinging', icon: 'Swinging', powers: [
+        {id: 9, name: 'Swinging', text: 'swinging', advantages: ['flippin'], flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 43, name: 'Chain Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Questionite Store', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 44, name: 'Energy Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Questionite Store', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 45, name: 'Vine Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Questionite Store', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 82, name: 'Fire Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Questionite Store', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 83, name: 'Flaming Chain Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Questionite Store', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 131, name: 'Patriotic Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Patriot Celebration', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+        {id: 132, name: 'Canadian Swinging', text: 'swinging', advantages: ['flippin'], unlock: 'Patriot Celebration', flavor: 'The world is your playground, you are able to swing to wherever you need to go.'},
+    ]},
+    {name: 'Teleportation', icon: 'Teleportation', powers: [
+        {id: 7, name: 'Teleportation', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 27, name: 'Lightning Flash', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 28, name: 'Electric Arc', text: 'electricArc', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 52, name: 'Ninja Vanish', text: 'ninjaVanish', flavor: 'By phasing yourself out of the normal plane of existence you are able to move around stealthily.'},
+        {id: 56, name: 'Ninja Leaves', text: 'ninjaLeaves', flavor: 'By vanishing in a flurry of leaves you are able to move between two points in nearly the blink of an eye.'},
+        {id: 94, name: 'Phase Out', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 95, name: 'Upload', text: 'teleport', unlock: 'Cybernetic Lockbox', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 96, name: 'Mind Blink', text: 'teleport', unlock: 'Alien Invader Lockbox', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 114, name: 'Energy Step', text: 'teleport', unlock: 'Questionite Store', flavor: 'Turn into frozen mist and escape!'},
+        {id: 120, name: 'Cold Front', text: 'teleport', unlock: 'Questionite Store', flavor: 'Turn into frozen mist and escape!'},
+        {id: 121, name: 'Frost Bite', text: 'frostBite', unlock: 'Questionite Store', flavor: 'Turn into frozen mist and escape!'},
+        {id: 125, name: 'Retrowave', text: 'teleport', unlock: 'Vigilante Lockbox', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 126, name: 'Fireworks Teleport', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 127, name: 'Radiant Fireworks Teleport', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 128, name: 'Prismatic Fireworks Teleport', text: 'teleport', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 129, name: 'Patriotic Fireworks Teleport', text: 'teleport', unlock: 'Patriot Celebration', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+        {id: 130, name: 'Canadian Fireworks Teleport', text: 'teleport', unlock: 'Patriot Celebration', flavor: 'By phasing yourself out of the normal plane of existence you are able to move between two points in nearly the blink of an eye.'},
+    ]},
+];
+
+// the file of an icon, such as img/travel-icons/super-speed/SuperSpeed_MachSpeed.png for MachSpeed in the group Super Speed
+function getTravelPowerIcon(group, icon) {
+    var folder = group.name.toLowerCase().replace(/ /g, '-');
+    var prefix = group.name.replace(/ /g, '');
+    return 'img/travel-icons/' + folder + '/' + prefix + '_' + icon + '.png';
+}
+
+// build dataTravelPower, where dataTravelPower[id] is the travel power with that id
+// (mistakes in the lists above are reported here, because they would otherwise end up in people's links)
+function buildTravelPowers() {
+    var fail = function(message) {
+        message = 'Mistake in powerhouse-data.js: ' + message;
+        if (typeof alert == 'function') alert(message);
+        throw new Error(message);
+    };
+    var highestId = 0;
+    dataTravelPowerGroup.forEach(function(group) {
+        group.powers.forEach(function(power) { highestId = Math.max(highestId, power.id || 0); });
+    });
+    var nextId = highestId + 1;
+    var tooltip = function(lines) {
+        return lines.join('<br />').replace(/\\/g, '\\\\').replace(/'/g, '\\\'');
+    };
+    var result = [new TravelPower(0, null, null, null)];
+    for (var g = 0; g < dataTravelPowerGroup.length; g++) {
+        var powers = dataTravelPowerGroup[g].powers;
+        for (var p = 0; p < powers.length; p++) {
+            var data = powers[p];
+            var where = 'Travel power \'' + data.name + '\': ';
+            if (!(data.id >= 1 && data.id <= travelPowerMaxId)) fail(where + 'id must be 1 to ' + travelPowerMaxId + '. The next free id is ' + nextId);
+            if (result[data.id] != undefined) fail(where + 'id ' + data.id + ' is already used by ' + result[data.id].name + '. The next free id is ' + nextId);
+            if (travelPowerText[data.text] == undefined) fail(where + 'no text called ' + data.text);
+            var advantages = ['rank2', 'rank3'].concat(data.advantages || []);
+            if (advantages.length > 4) fail(where + 'a link only has room for 2 extra advantages');
+
+            var lines = [];
+            if (data.unlock) lines.push('<b>Unlock: ' + data.unlock + '</b>', '');
+            if (data.flavor) lines.push(data.flavor, '');
+            var icon = data.icon || data.name.replace(/[^A-Za-z0-9]/g, '');
+            var desc = '<img src="' + getTravelPowerIcon(dataTravelPowerGroup[g], icon) + '" />&nbsp;' + data.name;
+            var power = new TravelPower(data.id, data.name, desc, tooltip(lines.concat(travelPowerText[data.text])));
+
+            power.advantageList.push(new PowerAdvantage(0, null, null, null, null, null));
+            for (var a = 0; a < advantages.length; a++) {
+                var advantage = travelPowerAdvantage[advantages[a]];
+                if (advantage == undefined) fail(where + 'no advantage called ' + advantages[a]);
+                // rank 3 needs rank 2
+                var dependency = (advantages[a] == 'rank3') ? 1 : null;
+                power.advantageList.push(new PowerAdvantage(a + 1, advantage.name, advantage.name, advantage.points, dependency, tooltip(advantage.text)));
+            }
+            result[data.id] = power;
+        }
+    }
+    for (var id = 1; id < result.length; id++) {
+        if (result[id] == undefined) fail('Travel power id ' + id + ' is missing: ids must not have gaps');
+    }
+    if (travelPowerNextId != nextId) fail('travelPowerNextId should now be ' + nextId);
+    return result;
+}
+var dataTravelPower = buildTravelPowers();
 
 //==============================================================================
 // Power Sets
@@ -29412,6 +29714,7 @@ getDataInnateTalent = function() { return dataInnateTalent; }
 getDataTalent = function() { return dataTalent; }
 getDataCAMS = function() { return dataCAMS; }
 getDataTravelPower = function() { return dataTravelPower; }
+getDataTravelPowerGroup = function() { return dataTravelPowerGroup; }
 getDataPowerSet = function() { return dataPowerSet; }
 getDataFramework = function() { return dataFramework; }
 getDataPower = function() { return dataPower; }

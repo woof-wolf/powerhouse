@@ -5,11 +5,11 @@
  *
  * Author: Kyle W T Sherman
  *
- * Time-stamp: <2026-10-29 13:15:00 (woof-wolf)>
+ * Time-stamp: <2026-12-24 03:50:00 (woof-wolf)>
  *============================================================================*/
 
 var debug = false;
-var version = '1.8.0';
+var version = '1.8.1';
 var releaseDate = '2026-12-24';
 var buildVersion = 8;
 
@@ -37,7 +37,7 @@ var prefPopupTips = 2;
 var prefConfirmSelections = false;
 var prefAnalytics = false;
 
-/* global getDataSuperStat, getDataInnateTalent, getDataTalent, getDataCAMS, getDataTravelPower, getDataPowerSet, getDataFramework, getDataPower, getDataEnergyUnlockPower, getDataArchetypeGroup, getDataArchetype, getDataSpecializationTree, getDataVersionUpdate, dataReplacePower, dataRequireGroupPower, dataRequireGroup */
+/* global getDataSuperStat, getDataInnateTalent, getDataTalent, getDataCAMS, getDataTravelPower, getDataTravelPowerGroup, getTravelPowerIcon, getDataPowerSet, getDataFramework, getDataPower, getDataEnergyUnlockPower, getDataArchetypeGroup, getDataArchetype, getDataSpecializationTree, getDataVersionUpdate, dataReplacePower, dataRequireGroupPower, dataRequireGroup */
 
 /**
  * Escapes quotes, backslashes, and null characters within a value.
@@ -150,6 +150,26 @@ function urlCodeToNum4(code) {
 }
 window['urlCodeToNum4'] = urlCodeToNum4;
 
+// travel powers use two url codes for the travel power and its advantages together
+//   first code:  travel power id, counted from 0 to 61
+//   second code: advantages (0 to 15), plus 16 for ids 62-123 or 32 for ids 124-185
+// ids 0 to 61 give the same two codes as before ids 62 and up existed, so this did not need a new link version
+function travelPowerToUrlCode(id, mask) {
+    return numToUrlCode(id % 62) + numToUrlCode(Math.floor(id / 62) * 16 + (mask >> 1));
+}
+window['travelPowerToUrlCode'] = travelPowerToUrlCode;
+// decode the two url codes to a travel power id (a travel power that does not exist becomes 0)
+function urlCodeToTravelPower(code1, code2) {
+    var id = urlCodeToNum(code1) + Math.floor(urlCodeToNum(code2) / 16) * 62;
+    return (dataTravelPower[id] == undefined) ? 0 : id;
+}
+window['urlCodeToTravelPower'] = urlCodeToTravelPower;
+// decode the second url code to the advantage mask
+function urlCodeToTravelPowerMask(code2) {
+    return (urlCodeToNum(code2) % 16) << 1;
+}
+window['urlCodeToTravelPowerMask'] = urlCodeToTravelPowerMask;
+
 // submit google analytics
 function submitAnalytics(/*Category, action, label, value*/) {
     // if (prefAnalytics) {
@@ -193,6 +213,7 @@ var dataInnateTalent = getDataInnateTalent();
 var dataTalent = getDataTalent();
 var dataCAMS = getDataCAMS();
 var dataTravelPower = getDataTravelPower();
+var dataTravelPowerGroup = getDataTravelPowerGroup();
 var dataPowerSet = getDataPowerSet();
 var dataFramework = getDataFramework();
 var dataPower = getDataPower();
@@ -1415,48 +1436,91 @@ function setupTravelPowers() {
     var selectTravelPower = document.getElementById('selectTravelPower');
     var selectTravelPowerLeft = document.getElementById('selectTravelPowerLeft');
     var selectTravelPowerRight = document.getElementById('selectTravelPowerRight');
-    for (let i = 0; i < dataTravelPower.length; i++) {
-        if (i == 0) {
-            var spanLeft = document.createElement('span');
-            spanLeft.setAttribute('style', 'float:left');
-            var spanRight = document.createElement('span');
-            spanRight.setAttribute('style', 'float:right');
-            var spanClear = document.createElement('span');
-            spanClear.setAttribute('style', 'clear:both');
+
+    // clear and close buttons
+    var spanLeft = document.createElement('span');
+    spanLeft.setAttribute('style', 'float:left');
+    var a = document.createElement('a');
+    a.setAttribute('id', 'selectTravelPower0');
+    a.setAttribute('onclick', 'selectConfirmation(\'setTravelPower(0)\', \'Clear\', \'\')');
+    a.innerHTML = 'Clear';
+    spanLeft.appendChild(a);
+    var spanRight = document.createElement('span');
+    spanRight.setAttribute('style', 'float:right');
+    var a = document.createElement('a');
+    a.setAttribute('id', 'selectTravelPowerCancel');
+    a.setAttribute('onclick', 'selectClear()');
+    a.innerHTML = 'X';
+    spanRight.appendChild(a);
+    selectTravelPower.appendChild(spanLeft);
+    selectTravelPower.appendChild(spanRight);
+    selectTravelPower.appendChild(document.createElement('br'));
+
+    // an icon for each group (styled like the frameworks), and its travel powers in two columns
+    var groupContainer = document.createElement('div');
+    groupContainer.setAttribute('class', 'framework-flex-container');
+    var groups = document.createElement('div');
+    groups.setAttribute('class', 'framework-row');
+    groupContainer.appendChild(groups);
+    selectTravelPower.appendChild(groupContainer);
+    for (let g = 0; g < dataTravelPowerGroup.length; g++) {
+        var group = dataTravelPowerGroup[g];
+        var powers = group.powers;
+        var wrapper = document.createElement('div');
+        wrapper.setAttribute('id', 'selectTravelPowerGroupBorder' + g);
+        var a = document.createElement('a');
+        a.setAttribute('id', 'selectTravelPowerGroup' + g);
+        a.setAttribute('onclick', 'selectTravelPowerGroup(' + g + ')');
+        a.innerHTML = '<img src="' + getTravelPowerIcon(group, group.icon) + '" alt="' + group.name + '" />';
+        setOnmouseoverPopupL1(a, '<b>' + group.name + '</b>');
+        wrapper.appendChild(a);
+        groups.appendChild(wrapper);
+        var left = document.createElement('div');
+        left.setAttribute('id', 'travelPowerGroupLeft' + g);
+        selectTravelPowerLeft.appendChild(left);
+        var right = document.createElement('div');
+        right.setAttribute('id', 'travelPowerGroupRight' + g);
+        selectTravelPowerRight.appendChild(right);
+        for (let i = 0; i < powers.length; i++) {
+            var column = (i < powers.length / 2) ? left : right;
+            var power = dataTravelPower[powers[i].id];
             var a = document.createElement('a');
-            a.setAttribute('id', 'selectTravelPower' + i);
-            a.setAttribute('onclick', 'setTravelPower(' + i + ')');
-            a.setAttribute('onclick', 'selectConfirmation(\'setTravelPower(' + i + ')\', \'Clear\', \'\')');
-            a.innerHTML = 'Clear';
-            spanLeft.appendChild(a);
-            var span = document.createElement('span');
-            span.innerHTML = ' &nbsp; ';
-            spanRight.appendChild(span);
-            var a = document.createElement('a');
-            a.setAttribute('id', 'selectTravelPowerCancel');
-            a.setAttribute('onclick', 'selectClear()');
-            a.innerHTML = 'X';
-            spanRight.appendChild(a);
-            selectTravelPower.appendChild(spanLeft);
-            selectTravelPower.appendChild(spanRight);
-            selectTravelPower.appendChild(document.createElement('br'));
-            selectTravelPower.appendChild(spanClear);
-        } else {
-            if (i <= dataTravelPower.length / 2) selectTravelPower = selectTravelPowerLeft;
-            else selectTravelPower = selectTravelPowerRight;
-            var a = document.createElement('a');
-            a.setAttribute('id', 'selectTravelPower' + i);
-            a.setAttribute('onclick', 'selectConfirmation(\'setTravelPower(' + i + ')\', \'' + escapeQuotes(dataTravelPower[i].desc) + '\', \'' + dataTravelPower[i].tip + '\')');
-            a.innerHTML = dataTravelPower[i].desc;
-            setOnmouseoverPopupL1(a, dataTravelPower[i].tip);
-            selectTravelPower.appendChild(a);
-            selectTravelPower.appendChild(document.createElement('br'));
+            a.setAttribute('id', 'selectTravelPower' + power.id);
+            a.setAttribute('onclick', 'selectConfirmation(\'setTravelPower(' + power.id + ')\', \'' + escapeQuotes(power.desc) + '\', \'' + power.tip + '\')');
+            a.innerHTML = power.desc;
+            setOnmouseoverPopupL1(a, power.tip);
+            column.appendChild(a);
+            column.appendChild(document.createElement('br'));
         }
     }
+    selectTravelPowerGroup(0);
     hideSection('selectionTravelPower');
     hideSection('selectionTravelPowerAdvantage');
 }
 window['setupTravelPowers'] = setupTravelPowers;
+// show the travel powers of one group
+function selectTravelPowerGroup(group) {
+    for (let g = 0; g < dataTravelPowerGroup.length; g++) {
+        var display = (g == group) ? '' : 'none';
+        document.getElementById('travelPowerGroupLeft' + g).style.display = display;
+        document.getElementById('travelPowerGroupRight' + g).style.display = display;
+        document.getElementById('selectTravelPowerGroupBorder' + g).setAttribute('class', (g == group) ? 'selectionHighlighted' : 'selectionNormal');
+    }
+    // groups differ in size, so keep the menu on the screen (as selectFramework does)
+    updatePositionSection('selectionTravelPower');
+}
+window['selectTravelPowerGroup'] = selectTravelPowerGroup;
+// find the group of a travel power (the first group if it has none)
+function getTravelPowerGroup(id) {
+    for (let g = 0; g < dataTravelPowerGroup.length; g++) {
+        var powers = dataTravelPowerGroup[g].powers;
+        for (let i = 0; i < powers.length; i++) {
+            if (powers[i].id == id) return g;
+        }
+    }
+    return 0;
+}
+window['getTravelPowerGroup'] = getTravelPowerGroup;
 function selectTravelPower(num) {
     var fieldId = 'fieldTravelPower' + num;
     var field = document.getElementById(fieldId);
@@ -1468,6 +1532,7 @@ function selectTravelPower(num) {
         selectedFieldId = fieldId;
         selectedFieldClass = field.getAttribute('class');
         field.setAttribute('class', 'selectedButton');
+        selectTravelPowerGroup(getTravelPowerGroup(phTravelPower[num].id));
         showPositionSection('selectionTravelPower', true);
     }
 }
@@ -3123,6 +3188,7 @@ function parseUrlParams(url) {
                     // travel powers
                     var code1 = applyVersionUpdate(version, 'code1', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': data[i], 'code2': data[i + 1], 'archetype': archetype});
                     var code2 = applyVersionUpdate(version, 'code2', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': data[i], 'code2': data[i + 1], 'archetype': archetype});
+                    // (links this old hold no travel power above 61, so they are read the way they were written)
                     var travelPower = urlCodeToNum(code1);
                     travelPower = applyVersionUpdate(version, 'travelPower', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': code1, 'code2': code2, 'archetype': archetype, 'travelPower': travelPower});
                     var mask = urlCodeToNum(code2) << 1;
@@ -3301,12 +3367,13 @@ function parseUrlParams(url) {
                     // travel powers
                     var code1 = applyVersionUpdate(version, 'code1', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': data[i], 'code2': data[i + 1], 'archetype': archetype});
                     var code2 = applyVersionUpdate(version, 'code2', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': data[i], 'code2': data[i + 1], 'archetype': archetype});
-                    var travelPower = urlCodeToNum(code1);
+                    var travelPower = urlCodeToTravelPower(code1, code2);
                     travelPower = applyVersionUpdate(version, 'travelPower', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': code1, 'code2': code2, 'archetype': archetype, 'travelPower': travelPower});
-                    var mask = urlCodeToNum(code2) << 1;
+                    var mask = urlCodeToTravelPowerMask(code2);
                     mask = applyVersionUpdate(version, 'mask', {'type': 'travelPower', 'pos': pos, 'i': i, 'inc': inc, 'code1': code1, 'code2': code2, 'archetype': archetype, 'travelPower': travelPower, 'mask': mask});
-                    data[i] = numToUrlCode(travelPower);
-                    data[i + 1] = numToUrlCode(mask >> 1);
+                    var code = travelPowerToUrlCode(travelPower, mask);
+                    data[i] = code[0];
+                    data[i + 1] = code[1];
                     if (finalVersion) {
                         var num = pos - 11;
                         selectTravelPower(num);
@@ -3616,8 +3683,7 @@ function buildLink(submit) {
         if (submit && phCAMS[i].id > 0) queueAnalytics(analyticsBuildCategory, 'CAMS', phCAMS[i].name);
     }
     for (let i = 1; i < phTravelPower.length; i++) {
-        params.push(phTravelPower[i].code());
-        params.push(numToUrlCode(phTravelPowerAdvantage[i] >> 1));
+        params.push(phTravelPower[i].code(phTravelPowerAdvantage[i]));
         if (submit && phTravelPower[i].id > 0) {
             queueAnalytics(analyticsBuildCategory, 'TravelPower', phTravelPower[i].name);
             var advantageList = phTravelPower[i].getAdvantageList(phTravelPowerAdvantage[i]);
